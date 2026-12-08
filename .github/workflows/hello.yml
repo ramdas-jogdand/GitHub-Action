@@ -1,0 +1,40 @@
+
+name: Basic CI Pipeline
+
+# Trigger pipeline
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+# Jobs
+jobs:
+  build:
+    name: Build and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout source code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Step 2: Display message
+      - name: Hello
+        run: echo "Welcome to GitHub Actions"
+
+      # Step 3: Check current directory
+      - name: List Files
+        run: ls -la
+
+      # Step 4: Build
+      - name: Build Application
+        run: echo "Building application..."
+
+      # Step 5: Test
+      - name: Run Tests
+        run: echo "Running test cases..."
+
