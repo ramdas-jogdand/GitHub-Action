@@ -1,40 +1,44 @@
+# this is name of the workflow that will be displayed in the Actions Tab
+name: CICD
 
-name: Basic CI Pipeline
-
-# Trigger pipeline
+# Manual click (deliver) workflow whenever user needs
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch: 
+    inputs:
+      environment:
+        description: This is the environment value where this workflow runs
+        default: 'dev'
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+          - staging
 
-  pull_request:
-    branches:
-      - main
-
-# Jobs
 jobs:
-  build:
-    name: Build and Test
+  # every job needs seperate runner, its called parallelism
+  code:
     runs-on: ubuntu-latest
-
     steps:
-      # Step 1: Checkout source code
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      # Step 2: Display message
-      - name: Hello
-        run: echo "Welcome to GitHub Actions"
-
-      # Step 3: Check current directory
-      - name: List Files
-        run: ls -la
-
-      # Step 4: Build
-      - name: Build Application
-        run: echo "Building application..."
-
-      # Step 5: Test
-      - name: Run Tests
-        run: echo "Running test cases..."
-
+      - name: checkout code
+        run: echo "COde Clone from GitHub"
+  build:
+    needs: [code]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build Docker Container
+        run: echo "Docker Container build"
+  test:
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test the container
+        run: echo "Testing the container"
+        
+  deploy:
+    if: inputs.environment == 'dev'
+    needs: [build,test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploying the app
+        run: echo "Docker compose deployed the app"
